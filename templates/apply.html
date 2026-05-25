@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoCash Loan - Application</title>
+    <style>
+        :root { --eco-blue: #00A3E0; --eco-dark: #0077B5; --eco-light: #E6F4FA; --eco-yellow: #F5A623; --danger: #E31837; --dark: #1e293b; --gray: #64748b; --white: #ffffff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F5FAFD; color: var(--dark); line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; }
+        .brand-bar { background: var(--eco-blue); text-align: center; padding: 0.8rem; display: flex; align-items: center; justify-content: center; gap: 0.6rem; }
+        .brand-logo { width: 32px; height: 32px; background: var(--eco-yellow); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.8rem; color: var(--eco-dark); }
+        .brand-text { font-size: 1.1rem; font-weight: 700; } .brand-text .eco { color: var(--white); } .brand-text .cash { color: var(--eco-yellow); }
+        .back-link { display: block; padding: 1rem 1.5rem; color: var(--gray); text-decoration: none; font-size: 0.9rem; max-width: 500px; margin: 0 auto; }
+        .main-container { max-width: 500px; margin: 0 auto 2rem; padding: 0 1rem; flex: 1; }
+        .form-card { background: var(--white); border-radius: 14px; padding: 2.5rem 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.06); border: 1px solid #B8E0F0; }
+        .form-card h2 { font-size: 1.5rem; font-weight: 900; margin-bottom: 0.3rem; }
+        .form-card .subtitle { color: var(--gray); font-size: 0.9rem; margin-bottom: 2rem; }
+        .form-group { margin-bottom: 1.3rem; }
+        .form-group label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.4rem; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.85rem 1rem; border: 2px solid #B8E0F0; border-radius: 14px; font-size: 1rem; font-family: inherit; background: var(--white); color: var(--dark); }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .error-msg { color: var(--danger); font-size: 0.8rem; margin-top: 0.3rem; display: none; } .error-msg.show { display: block; }
+        .hint { color: var(--gray); font-size: 0.75rem; margin-top: 0.3rem; }
+        .btn { width: 100%; padding: 1rem; border-radius: 50px; font-weight: 700; font-size: 1.1rem; cursor: pointer; border: none; font-family: inherit; margin-top: 1rem; }
+        .btn-blue { background: var(--eco-blue); color: white; }
+        .copyright-bar { background: var(--eco-dark); text-align: center; padding: 1rem; margin-top: auto; }
+        .copyright-bar p { color: rgba(255,255,255,0.8); font-size: 0.75rem; }
+    </style>
+</head>
+<body>
+    <div class="brand-bar"><div class="brand-logo">e</div><div class="brand-text"><span class="eco">Eco</span><span class="cash">Cash</span></div></div>
+    <a href="/" class="back-link">← Back</a>
+    <div class="main-container">
+        <div class="form-card">
+            <h2>📋 Loan Application</h2>
+            <p class="subtitle">Fill in your details to continue</p>
+            <div class="form-group"><label>Loan Type</label><select id="loanType"><option value="">-- Select --</option><option value="Personal Loan">Personal Loan</option><option value="Business">Business</option><option value="School Fees">School Fees</option><option value="Medical">Medical</option><option value="Emergency">Emergency</option></select><div class="error-msg" id="loanTypeError">Select a type</div></div>
+            <div class="form-group"><label>Amount (USD)</label><input type="text" id="loanAmount" placeholder="100"><div class="hint">$10 - $5,000</div><div class="error-msg" id="loanAmountError">Enter a valid amount</div></div>
+            <div class="form-group"><label>Term (Months)</label><select id="loanMonths"><option value="">-- Select --</option><option value="1">1 Month</option><option value="2">2 Months</option><option value="3">3 Months</option><option value="6">6 Months</option><option value="12">12 Months</option></select><div class="error-msg" id="loanMonthsError">Select a term</div></div>
+            <div class="form-group"><label>Purpose</label><textarea id="loanPurpose" placeholder="Explain..."></textarea><div class="error-msg" id="loanPurposeError">Explain the purpose</div></div>
+            <button class="btn btn-blue" onclick="submitForm()">Continue →</button>
+        </div>
+    </div>
+    <div class="copyright-bar"><p>© 2024 EcoCash Loan</p></div>
+    <script>
+        document.getElementById('loanAmount').addEventListener('input', function() { this.value = this.value.replace(/\D/g, ''); });
+        function submitForm() {
+            let valid = true;
+            if (!document.getElementById('loanType').value) { document.getElementById('loanTypeError').classList.add('show'); valid = false; }
+            const amount = parseInt(document.getElementById('loanAmount').value);
+            if (!amount || amount < 10) { document.getElementById('loanAmountError').classList.add('show'); valid = false; }
+            if (!document.getElementById('loanMonths').value) { document.getElementById('loanMonthsError').classList.add('show'); valid = false; }
+            if (!document.getElementById('loanPurpose').value.trim()) { document.getElementById('loanPurposeError').classList.add('show'); valid = false; }
+            if (!valid) return;
+            const data = { loan_type: document.getElementById('loanType').value, amount: amount, months: parseInt(document.getElementById('loanMonths').value), purpose: document.getElementById('loanPurpose').value.trim() };
+            localStorage.setItem('loan_data', JSON.stringify(data));
+            window.location.href = '/approve?amount=' + amount + '&term=' + document.getElementById('loanMonths').value;
+        }
+    </script>
+</body>
+</html>
